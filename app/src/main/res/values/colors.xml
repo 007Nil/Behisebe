@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep in step with the surface colours in ui/theme/Color.kt. -->
+    <color name="window_background">#F6FAF7</color>
+    <color name="ic_launcher_background">#0B6B53</color>
+</resources>

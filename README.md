@@ -1,16 +1,29 @@
 # Behisebe
 
-**Behisebe** (Amharic/Bengali for "accountant") is a native Android expense tracker built with Kotlin and Jetpack Compose. All data is stored locally using Room (SQLite). No network access, no accounts, no cloud.
+**Behisebe** (Amharic/Bengali for "accountant") is a native Android expense tracker built with Kotlin and Jetpack Compose. All data is stored locally using Room (SQLite). The app has no network access and no accounts. If Android's own device backup is turned on, it may include the app's data.
 
 ## Features
 
-- Add, edit, and delete expenses
+- Add, edit, and delete expenses (swipe to delete, with undo)
+- Expenses grouped by day, with daily and monthly totals
 - Assign expenses to categories (with emoji icon and color)
-- Monthly summary with total spending
-- Stats screen with a donut chart and per-category breakdown
-- Browse historical months via ← → navigation
+- Stats screen with a last-7-days bar chart, a monthly donut chart and per-category breakdown
+- Browse past months on the Home and Stats screens
+- Search all expenses by note, category or amount
+- Investments kept in their own list, never counted as spending
+- "Add expense" shortcut when long-pressing the app icon
 - Create, edit, and delete custom categories
-- Fully offline — all data stored on-device with SQLite
+- Back up everything to a file you choose and restore it later, with undo and a monthly reminder
+- Light and dark themes that follow the system setting
+- Works fully offline — data is stored on-device with SQLite
+
+## Backups
+
+Use the menu on the Home screen to back up or restore. Restoring replaces all data in the app; "Undo last restore" is available for 7 days afterwards.
+
+A backup is a plain JSON file, not encrypted: anyone who has the file can read your expenses. Keep it somewhere private.
+
+If the app ever finds its data file damaged, it keeps a copy, starts with an empty one and tells you. Restore your latest backup then.
 
 ## Tech Stack
 
@@ -39,6 +52,9 @@
 ./gradlew assembleDebug
 # Output: app/build/outputs/apk/debug/app-debug.apk
 
+# Run the unit tests (no device needed)
+./gradlew testDebugUnitTest
+
 # Clean
 ./gradlew clean
 ```
@@ -54,19 +70,23 @@ Two tasks are configured in `.vscode/tasks.json`:
 app/src/main/kotlin/com/nil/behisebe/
 ├── BehisebeApp.kt           # Application class (lazy singletons)
 ├── MainActivity.kt
+├── AddExpenseShortcut.kt    # Launcher shortcut
 ├── data/
-│   ├── db/                  # Room DAOs + AppDatabase
-│   ├── model/               # Category, Expense entities
-│   └── repository/          # CategoryRepository, ExpenseRepository
+│   ├── backup/              # Backup file format, backup and restore
+│   ├── db/                  # Room DAOs, AppDatabase, migrations
+│   ├── model/               # Category, Expense, Investment entities
+│   └── repository/          # DAO access that guards against stale writes
 ├── ui/
-│   ├── components/          # ExpenseItem, CategoryChip, DonutChart
-│   ├── navigation/          # AppNavigation (bottom tabs + AddEdit)
+│   ├── components/          # Shared composables (rows, badges, charts, ...)
+│   ├── navigation/          # AppNavigation (bottom tabs + other screens)
 │   ├── screens/
-│   │   ├── home/            # Expense list grouped by month
+│   │   ├── home/            # Month total + expenses grouped by day
 │   │   ├── addedit/         # Add / edit expense form
-│   │   ├── stats/           # Donut chart + category breakdown
+│   │   ├── find/            # Search
+│   │   ├── investments/     # Money put into savings or funds
+│   │   ├── stats/           # Weekly bars, donut chart + category breakdown
 │   │   └── categories/      # Category management
-│   └── theme/               # Color, Type, Theme
+│   └── theme/               # Color, Type, Shape, Theme
 └── utils/
     └── FormatUtils.kt       # Date & currency formatting
 ```

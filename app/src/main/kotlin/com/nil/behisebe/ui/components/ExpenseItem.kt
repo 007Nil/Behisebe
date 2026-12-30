@@ -2,94 +2,111 @@ package com.nil.behisebe.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nil.behisebe.data.model.ExpenseWithCategory
-import com.nil.behisebe.utils.toCurrency
-import com.nil.behisebe.utils.toDisplayDate
 
+/** Expense row. Tapping edits it; swiping towards the start edge deletes it. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpenseItem(
     item: ExpenseWithCategory,
+    shape: Shape,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val category = item.category
-    val catColor = category?.let { Color(it.color) } ?: Color(0xFF94A3B8)
+    val colors = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val currentOnDelete by rememberUpdatedState(onDelete)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(catColor.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text = category?.icon ?: "📦", fontSize = 20.sp)
-        }
+    // Not rememberSwipeToDismissBoxState: that one is saved per list key, so an expense brought
+    // back by Undo would reappear already swiped away.
+    val swipeState = remember {
+        SwipeToDismissBoxState(
+            initialValue = SwipeToDismissBoxValue.Settled,
+            density = density,
+            positionalThreshold = { distance -> distance * 0.4f },
+        )
+    }
+    LaunchedEffect(swipeState.currentValue) {
+        if (swipeState.currentValue == SwipeToDismissBoxValue.EndToStart) currentOnDelete()
+    }
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = category?.name ?: "Uncategorised",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (item.expense.note.isNotBlank()) {
-                Text(
-                    text = item.expense.note,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    SwipeToDismissBox(
+        state = swipeState,
+        enableDismissFromStartToEnd = false,
+        modifier = modifier.clip(shape),
+        backgroundContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.errorContainer)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    Icons.Outlined.Delete,
+                    contentDescription = null,
+                    tint = colors.onErrorContainer,
                 )
             }
-            Text(
-                text = item.expense.date.toDisplayDate(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        Text(
-            text = item.expense.amount.toCurrency(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+        },
+    ) {
+        ExpenseRow(
+            item = item,
+            supporting = item.expense.note,
+            onClick = onClick,
+            modifier = Modifier.semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction("Delete expense") {
+                        currentOnDelete()
+                        true
+                    }
+                )
+            },
         )
-
-        IconButton(onClick = onDelete) {
-            Icon(
-                Icons.Default.Delete,
-                contentDescription = "Delete",
-                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.6f),
-            )
-        }
     }
+}
+
+/** The row itself, for lists where swiping does nothing. */
+@Composable
+fun ExpenseRow(
+    item: ExpenseWithCategory,
+    supporting: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CategoryAmountRow(
+        category = item.category,
+        supporting = supporting,
+        amountMinor = item.expense.amountMinor,
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClickLabel = "Edit expense", onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    )
 }

@@ -21,7 +21,7 @@ import androidx.room.Relation
 )
 data class Expense(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val amount: Double,
+    val amountMinor: Long, // paise
     val note: String = "",
     val categoryId: Long?,
     val date: String, // ISO date: yyyy-MM-dd

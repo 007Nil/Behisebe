@@ -1,27 +1,18 @@
 package com.nil.behisebe.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-private val LightColors = lightColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    surface = Surface,
-    surfaceVariant = SurfaceVariant,
-    onSurface = OnSurface,
-    onSurfaceVariant = OnSurfaceVariant,
-    outline = Outline,
-    error = ErrorColor,
-    background = Surface,
-    onBackground = OnSurface,
-)
-
 @Composable
-fun BehisebeTheme(content: @Composable () -> Unit) {
+fun BehisebeTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
-        colorScheme = LightColors,
-        typography = Typography,
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        shapes = AppShapes,
+        typography = AppTypography,
         content = content,
     )
 }

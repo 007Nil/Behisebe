@@ -11,6 +11,8 @@ local.properties
 *.jks
 *.p12
 *.key
+*.keystore
+keystore.properties
 
 # macOS
 .DS_Store
