@@ -59,14 +59,35 @@ If the app ever finds its data file damaged, it keeps a copy, starts with an emp
 ./gradlew clean
 ```
 
+Debug builds are called "Behisebe Debug" and install next to the release app, with data of their own.
+
+### Release builds
+
+Release builds must be signed with your own key. Create it once, in a terminal:
+
+```bash
+./scripts/create-release-key.sh
+```
+
+It asks for a password without showing it, and creates `~/.android-keys/behisebe-release.p12` and `keystore.properties`. Neither is committed. Keep a second copy of the key file and the password somewhere safe: without them you cannot update an installed app.
+
+```bash
+./gradlew assembleRelease
+# Output: app/build/outputs/apk/release/app-release.apk
+```
+
+Android refuses to install an app over a copy signed with a different key. If that happens, back up in the app and copy the backup file off the phone **before** uninstalling the old copy, because uninstalling deletes its data. Then install the release and restore the backup.
+
 ### VS Code Tasks
 Two tasks are configured in `.vscode/tasks.json`:
 - **Run on Device (Debug)** (`Ctrl+Shift+B`) — builds and installs on connected device
-- **Build APK & Export** — builds and copies APK to `~/Behisebe.apk`
+- **Build Release APK & Export** — builds the signed release and copies it to `~/Behisebe.apk`
 
 ## Project Structure
 
 ```
+scripts/create-release-key.sh   # Creates the release signing key
+
 app/src/main/kotlin/com/nil/behisebe/
 ├── BehisebeApp.kt           # Application class (lazy singletons)
 ├── MainActivity.kt

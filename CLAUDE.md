@@ -13,8 +13,8 @@ Requires JDK 17+ and an Android SDK (`compileSdk` 35), located via `ANDROID_HOME
 ```bash
 ./gradlew assembleDebug    # → app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug     # install on connected device/emulator (API 26+)
-adb shell am start -n com.nil.behisebe/.MainActivity
-./gradlew assembleRelease  # R8-minified; unsigned, no signing config exists
+adb shell am start -n com.nil.behisebe.debug/com.nil.behisebe.MainActivity
+./gradlew assembleRelease  # R8-minified and signed → app/build/outputs/apk/release/app-release.apk
 ./gradlew lint             # stock Android lint; no ktlint/detekt configured
 ./gradlew testDebugUnitTest                                      # all unit tests
 ./gradlew testDebugUnitTest --tests '*AppDatabaseTest'           # one class
@@ -70,5 +70,8 @@ UI (Compose Screens)  →  AndroidViewModel  →  Repository  →  Room DAO  →
 
 ## Build notes
 
+- Debug builds have the application id `com.nil.behisebe.debug` and the name "Behisebe Debug", so they install next to the release app and never touch its data. The namespace has no suffix, so class names stay `com.nil.behisebe.*`.
+- Release signing reads the untracked `keystore.properties` (`storeFile`, `keyAlias`, `password`), which the user creates with `scripts/create-release-key.sh`. Without it only release packaging fails, through the `checkReleaseSigning` task. Never commit, print or replace the key or the password: an app signed with another key can only be installed after uninstalling the old one, which deletes its data.
+- Raise `versionCode` in `app/build.gradle.kts` for every release.
 - Dependency versions live in `gradle/libs.versions.toml`. The KSP version is tied to the Kotlin version (`2.0.21-1.0.28` for Kotlin `2.0.21`); upgrade them together.
-- `.vscode/tasks.json` has a build-install-launch task (the default build task) and one that exports the debug APK to `$HOME/Behisebe.apk`.
+- `.vscode/tasks.json` has a build-install-launch task (the default build task) and one that exports the signed release APK to `$HOME/Behisebe.apk`.

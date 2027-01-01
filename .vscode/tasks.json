@@ -4,7 +4,7 @@
     {
       "label": "Run on Device (Debug)",
       "type": "shell",
-      "command": "./gradlew installDebug && adb shell am start -n com.nil.behisebe/.MainActivity",
+      "command": "./gradlew installDebug && adb shell am start -n com.nil.behisebe.debug/com.nil.behisebe.MainActivity",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -17,9 +17,9 @@
       "problemMatcher": []
     },
     {
-      "label": "Build APK & Export",
+      "label": "Build Release APK & Export",
       "type": "shell",
-      "command": "./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk \"$HOME/Behisebe.apk\" && echo \"APK saved to $HOME/Behisebe.apk\"",
+      "command": "./gradlew assembleRelease && cp app/build/outputs/apk/release/app-release.apk \"$HOME/Behisebe.apk\" && echo \"APK saved to $HOME/Behisebe.apk\"",
       "group": "build",
       "presentation": {
         "reveal": "always",
